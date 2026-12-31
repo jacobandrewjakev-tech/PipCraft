@@ -1,55 +1,121 @@
-const browseButton = document.getElementById("browseButton");
-const imageInput = document.getElementById("imageInput");
-const originalImage = document.getElementById("originalImage");
+const browseButton =
+document.getElementById("browseButton");
 
-const canvas = document.getElementById("diceCanvas");
-const ctx = canvas.getContext("2d");
+
+const imageInput =
+document.getElementById("imageInput");
+
+
+const originalImage =
+document.getElementById("originalImage");
+
+
+const canvas =
+document.getElementById("diceCanvas");
+
+
+const ctx =
+canvas.getContext("2d");
+
 
 canvas.width = 600;
 canvas.height = 450;
 
 
-// Open file picker
-browseButton.addEventListener("click", () => {
+
+const diceWidthSlider =
+document.getElementById("diceWidth");
+
+
+const diceWidthValue =
+document.getElementById("diceWidthValue");
+
+
+
+let currentImage = null;
+
+
+
+browseButton.onclick = () => {
+
     imageInput.click();
-});
+
+};
 
 
-// When image is selected
-imageInput.addEventListener("change", (event) => {
 
-    const file = event.target.files[0];
-
-    if (!file) return;
+imageInput.onchange = e => {
 
 
-    const reader = new FileReader();
+    const file =
+    e.target.files[0];
 
 
-    reader.onload = (e) => {
+    if(!file) return;
 
-        originalImage.src = e.target.result;
 
-        originalImage.style.display = "block";
+
+    const reader =
+    new FileReader();
+
+
+
+    reader.onload = event => {
+
+
+        originalImage.src =
+        event.target.result;
+
 
 
         originalImage.onload = () => {
 
-            createDiceMosaic(originalImage);
+
+            currentImage =
+            originalImage;
+
+
+            createDiceMosaic();
+
 
         };
+
 
     };
 
 
     reader.readAsDataURL(file);
 
-});
+
+};
 
 
 
-// Main mosaic generator
-function createDiceMosaic(img){
+
+
+diceWidthSlider.oninput = () => {
+
+
+    diceWidthValue.textContent =
+    diceWidthSlider.value;
+
+
+
+    if(currentImage){
+
+        createDiceMosaic();
+
+    }
+
+
+};
+
+
+
+
+
+
+function createDiceMosaic(){
 
 
     ctx.clearRect(
@@ -60,50 +126,48 @@ function createDiceMosaic(img){
     );
 
 
-    ctx.fillStyle = "#2b2b2b";
+    const columns =
+    Number(diceWidthSlider.value);
 
-    ctx.fillRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-
-
-    const columns = 30;
-
-
-    const dieSize =
-        canvas.width / columns;
 
 
     const aspect =
-        img.height / img.width;
+    currentImage.height /
+    currentImage.width;
+
 
 
     const rows =
-        Math.floor(columns * aspect);
+    Math.floor(columns * aspect);
 
 
 
-    // Create tiny copy of image
-    const sampleCanvas =
-        document.createElement("canvas");
+    const dieSize =
+    canvas.width / columns;
+
+
+
+
+    const sample =
+    document.createElement("canvas");
 
 
     const sampleCtx =
-        sampleCanvas.getContext("2d");
+    sample.getContext("2d");
 
 
-    sampleCanvas.width = columns;
 
-    sampleCanvas.height = rows;
+    sample.width =
+    columns;
+
+
+    sample.height =
+    rows;
 
 
 
     sampleCtx.drawImage(
-        img,
+        currentImage,
         0,
         0,
         columns,
@@ -113,58 +177,60 @@ function createDiceMosaic(img){
 
 
     const pixels =
-        sampleCtx.getImageData(
-            0,
-            0,
-            columns,
-            rows
-        ).data;
+    sampleCtx.getImageData(
+        0,
+        0,
+        columns,
+        rows
+    ).data;
 
 
 
-    for(let y = 0; y < rows; y++){
+
+    for(let y=0;y<rows;y++){
 
 
-        for(let x = 0; x < columns; x++){
+        for(let x=0;x<columns;x++){
 
 
-            const index =
-                (y * columns + x) * 4;
+
+            const i =
+            (y*columns+x)*4;
 
 
 
             const r =
-                pixels[index];
+            pixels[i];
 
 
             const g =
-                pixels[index + 1];
+            pixels[i+1];
 
 
             const b =
-                pixels[index + 2];
+            pixels[i+2];
 
 
 
             const brightness =
-                (r * 0.299) +
-                (g * 0.587) +
-                (b * 0.114);
+            r*.299 +
+            g*.587 +
+            b*.114;
 
 
 
             const face =
-                brightnessToDie(brightness);
+            brightnessToDie(brightness);
 
 
 
             drawDie(
 
-                x * dieSize + dieSize / 2,
+                x*dieSize + dieSize/2,
 
-                y * dieSize + dieSize / 2,
+                y*dieSize + dieSize/2,
 
-                dieSize * 0.9,
+                dieSize*.9,
 
                 face
 
@@ -175,67 +241,70 @@ function createDiceMosaic(img){
 
     }
 
+
 }
 
 
 
 
-// Convert brightness into die face
-function brightnessToDie(brightness){
 
 
-    const value =
-        brightness / 255;
+function brightnessToDie(value){
+
+
+    const b =
+    value/255;
 
 
 
-    // Black dice with white pips:
-    // brighter = more pips
+    if(b < .17) return 1;
 
-    if(value < .17) return 1;
+    if(b < .34) return 2;
 
-    if(value < .34) return 2;
+    if(b < .51) return 3;
 
-    if(value < .51) return 3;
+    if(b < .68) return 4;
 
-    if(value < .68) return 4;
-
-    if(value < .85) return 5;
+    if(b < .85) return 5;
 
 
     return 6;
 
+
 }
 
 
 
 
-// Draw one die
+
+
+
 function drawDie(x,y,size,face){
 
 
     const half =
-        size / 2;
+    size/2;
 
 
-
-    // Shadow
 
     ctx.shadowColor =
-        "rgba(0,0,0,.5)";
+    "rgba(0,0,0,.5)";
 
-    ctx.shadowBlur = 12;
+
+    ctx.shadowBlur = 10;
+
 
     ctx.shadowOffsetY = 5;
 
 
 
     ctx.fillStyle =
-        "#050505";
+    "#050505";
 
 
 
     ctx.beginPath();
+
 
     ctx.roundRect(
         x-half,
@@ -245,12 +314,13 @@ function drawDie(x,y,size,face){
         size*.18
     );
 
+
     ctx.fill();
 
 
 
     ctx.shadowColor =
-        "transparent";
+    "transparent";
 
 
 
@@ -261,79 +331,55 @@ function drawDie(x,y,size,face){
         face
     );
 
+
 }
 
 
 
 
-// Draw dots on dice
+
 function drawPips(x,y,size,face){
 
 
-    const offset =
-        size * .25;
+    const o =
+    size*.25;
 
 
-    const pipSize =
-        size * .08;
+    const r =
+    size*.08;
 
 
 
-    const positions = {
+    const map = {
 
 
         1:[[0,0]],
 
 
-        2:[
-            [-offset,-offset],
-            [offset,offset]
-        ],
+        2:[[-o,-o],[o,o]],
 
 
-        3:[
-            [-offset,-offset],
-            [0,0],
-            [offset,offset]
-        ],
+        3:[[-o,-o],[0,0],[o,o]],
 
 
-        4:[
-            [-offset,-offset],
-            [offset,-offset],
-            [-offset,offset],
-            [offset,offset]
-        ],
+        4:[[-o,-o],[o,-o],[-o,o],[o,o]],
 
 
-        5:[
-            [-offset,-offset],
-            [offset,-offset],
-            [0,0],
-            [-offset,offset],
-            [offset,offset]
-        ],
+        5:[[-o,-o],[o,-o],[0,0],[-o,o],[o,o]],
 
 
-        6:[
-            [-offset,-offset],
-            [offset,-offset],
-            [-offset,0],
-            [offset,0],
-            [-offset,offset],
-            [offset,offset]
-        ]
+        6:[[-o,-o],[o,-o],[-o,0],[o,0],[-o,o],[o,o]]
 
     };
 
 
 
     ctx.fillStyle =
-        "white";
+    "white";
 
 
 
-    positions[face].forEach(p => {
+    map[face].forEach(p=>{
 
 
         ctx.beginPath();
@@ -342,7 +388,7 @@ function drawPips(x,y,size,face){
         ctx.arc(
             x+p[0],
             y+p[1],
-            pipSize,
+            r,
             0,
             Math.PI*2
         );
@@ -352,5 +398,6 @@ function drawPips(x,y,size,face){
 
 
     });
+
 
 }
