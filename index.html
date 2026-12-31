@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dice Mosaic Generator</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+<h1>🎲 Dice Mosaic Generator</h1>
+
+<p>Create beautiful dice mosaics from any image.</p>
+
+</header>
+
+<div class="drop-area" id="dropArea">
+
+<h2>Drop Image Here</h2>
+
+<p>or</p>
+
+<button id="browseButton">Browse Images</button>
+
+<input
+type="file"
+id="imageInput"
+accept="image/*"
+hidden>
+
+</div>
+
+<div class="controls">
+
+<div class="control">
+
+<label>Dice Width</label>
+
+<input
+type="range"
+min="20"
+max="300"
+value="100">
+
+</div>
+
+<div class="control">
+
+<label>Brightness</label>
+
+<input
+type="range"
+min="-100"
+max="100"
+value="0">
+
+</div>
+
+<div class="control">
+
+<label>Contrast</label>
+
+<input
+type="range"
+min="-100"
+max="100"
+value="0">
+
+</div>
+
+</div>
+
+<div class="preview">
+
+<div class="panel">
+
+<h2>Original Image</h2>
+
+<img id="originalImage">
+
+</div>
+
+<div class="panel">
+
+<h2>Dice Preview</h2>
+
+<canvas id="diceCanvas"></canvas>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
