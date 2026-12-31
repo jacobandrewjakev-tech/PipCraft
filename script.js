@@ -1,18 +1,14 @@
 const browseButton =
 document.getElementById("browseButton");
 
-
 const imageInput =
 document.getElementById("imageInput");
-
 
 const originalImage =
 document.getElementById("originalImage");
 
-
 const canvas =
 document.getElementById("diceCanvas");
-
 
 const ctx =
 canvas.getContext("2d");
@@ -22,17 +18,18 @@ canvas.width = 600;
 canvas.height = 450;
 
 
-
 const diceWidthSlider =
 document.getElementById("diceWidth");
-
 
 const diceWidthValue =
 document.getElementById("diceWidthValue");
 
 
-
 let currentImage = null;
+
+
+// Dice cache
+const diceCache = {};
 
 
 
@@ -75,8 +72,10 @@ imageInput.onchange = e => {
             originalImage;
 
 
-            createDiceMosaic();
+            createDiceCache();
 
+
+            createDiceMosaic();
 
         };
 
@@ -91,14 +90,11 @@ imageInput.onchange = e => {
 
 
 
-
-
 diceWidthSlider.oninput = () => {
 
 
     diceWidthValue.textContent =
     diceWidthSlider.value;
-
 
 
     if(currentImage){
@@ -109,11 +105,6 @@ diceWidthSlider.oninput = () => {
 
 
 };
-
-
-
-
-
 
 function createDiceMosaic(){
 
@@ -144,7 +135,6 @@ function createDiceMosaic(){
 
     const dieSize =
     canvas.width / columns;
-
 
 
 
@@ -186,36 +176,21 @@ function createDiceMosaic(){
 
 
 
-
     for(let y=0;y<rows;y++){
 
 
         for(let x=0;x<columns;x++){
 
 
-
             const i =
-            (y*columns+x)*4;
-
-
-
-            const r =
-            pixels[i];
-
-
-            const g =
-            pixels[i+1];
-
-
-            const b =
-            pixels[i+2];
+            (y * columns + x) * 4;
 
 
 
             const brightness =
-            r*.299 +
-            g*.587 +
-            b*.114;
+            pixels[i] * .299 +
+            pixels[i+1] * .587 +
+            pixels[i+2] * .114;
 
 
 
@@ -224,15 +199,17 @@ function createDiceMosaic(){
 
 
 
-            drawDie(
+            ctx.drawImage(
 
-                x*dieSize + dieSize/2,
+                diceCache[face],
 
-                y*dieSize + dieSize/2,
+                x * dieSize,
 
-                dieSize*.9,
+                y * dieSize,
 
-                face
+                dieSize,
+
+                dieSize
 
             );
 
@@ -244,31 +221,48 @@ function createDiceMosaic(){
 
 }
 
+function createDiceCache(){
+
+
+    const size = 100;
+
+
+    for(let face=1; face<=6; face++){
+
+
+        const dieCanvas =
+        document.createElement("canvas");
+
+
+        const dieCtx =
+        dieCanvas.getContext("2d");
 
 
 
+        dieCanvas.width =
+        size;
 
 
-function brightnessToDie(value){
-
-
-    const b =
-    value/255;
+        dieCanvas.height =
+        size;
 
 
 
-    if(b < .17) return 1;
-
-    if(b < .34) return 2;
-
-    if(b < .51) return 3;
-
-    if(b < .68) return 4;
-
-    if(b < .85) return 5;
+        drawCachedDie(
+            dieCtx,
+            size/2,
+            size/2,
+            size*.9,
+            face
+        );
 
 
-    return 6;
+
+        diceCache[face] =
+        dieCanvas;
+
+
+    }
 
 
 }
@@ -276,10 +270,7 @@ function brightnessToDie(value){
 
 
 
-
-
-
-function drawDie(x,y,size,face){
+function drawCachedDie(ctx,x,y,size,face){
 
 
     const half =
@@ -325,6 +316,7 @@ function drawDie(x,y,size,face){
 
 
     drawPips(
+        ctx,
         x,
         y,
         size,
@@ -334,11 +326,7 @@ function drawDie(x,y,size,face){
 
 }
 
-
-
-
-
-function drawPips(x,y,size,face){
+function drawPips(ctx,x,y,size,face){
 
 
     const o =
@@ -362,13 +350,31 @@ function drawPips(x,y,size,face){
         3:[[-o,-o],[0,0],[o,o]],
 
 
-        4:[[-o,-o],[o,-o],[-o,o],[o,o]],
+        4:[
+            [-o,-o],
+            [o,-o],
+            [-o,o],
+            [o,o]
+        ],
 
 
-        5:[[-o,-o],[o,-o],[0,0],[-o,o],[o,o]],
+        5:[
+            [-o,-o],
+            [o,-o],
+            [0,0],
+            [-o,o],
+            [o,o]
+        ],
 
 
-        6:[[-o,-o],[o,-o],[-o,0],[o,0],[-o,o],[o,o]]
+        6:[
+            [-o,-o],
+            [o,-o],
+            [-o,0],
+            [o,0],
+            [-o,o],
+            [o,o]
+        ]
 
     };
 
@@ -399,5 +405,32 @@ function drawPips(x,y,size,face){
 
     });
 
+
+}
+
+
+
+
+
+function brightnessToDie(value){
+
+
+    const b =
+    value / 255;
+
+
+
+    if(b < .17) return 1;
+
+    if(b < .34) return 2;
+
+    if(b < .51) return 3;
+
+    if(b < .68) return 4;
+
+    if(b < .85) return 5;
+
+
+    return 6;
 
 }
